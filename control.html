@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0708">
+<title>שלט התחרות · בני ובומבה</title>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0b0708;--red:#d9181c;--yel:#F3E03B;--cream:#fff4dc}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--ink);color:var(--cream);font-family:Karantina,"Arial Narrow",sans-serif;font-weight:700;padding:calc(env(safe-area-inset-top) + 14px) 16px 30px}
+  h1{margin:0;font-size:40px;line-height:.9;color:var(--yel)}h1 small{display:block;font-size:22px;color:#bdb6ae}
+  #st{margin:14px 0;background:#2a1f21;border:4px solid var(--cream);padding:6px 12px 10px;font-size:34px;line-height:1}#st b{color:var(--yel)}
+  .bt{display:block;width:100%;font:inherit;font-size:40px;line-height:1;margin:0 0 12px;padding:10px 0 16px;border:5px solid var(--ink);outline:3px solid var(--cream);box-shadow:6px 6px 0 var(--red);touch-action:manipulation;cursor:pointer}
+  #bOpen{background:var(--yel);color:var(--ink)}#bClose{background:var(--red);color:#fff}#bTable{background:var(--cream);color:var(--ink);font-size:28px}
+  .bt:disabled{opacity:.35}
+  h2{font-size:28px;margin:22px 0 6px;color:var(--yel)}h2 small{color:#bdb6ae;font-size:20px}
+  .r{display:grid;grid-template-columns:36px 1fr auto auto;gap:8px;align-items:center;background:var(--cream);color:var(--ink);font-size:26px;padding:2px 8px 6px;margin-bottom:6px}
+  .r.h{opacity:.45;text-decoration:line-through}.r .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .r button{font:inherit;font-size:20px;background:var(--ink);color:#fff;border:0;padding:0 10px 4px;cursor:pointer}.r.h button{background:#4a4244}
+  #net{font-size:18px;color:#bdb6ae;margin-top:16px}
+  #bad{font-size:30px;color:var(--yel);margin-top:30vh;text-align:center}
+</style>
+</head>
+<body>
+<h1>שלט התחרות<small>רק לבני ובומבה · לא להעביר לאף אחד</small></h1>
+<div id="st">מתחבר…</div>
+<button class="bt" id="bOpen" type="button">פתיחת התחרות</button>
+<button class="bt" id="bClose" type="button">סיום והכרזה על המנצח</button>
+<button class="bt" id="bTable" type="button">מהמנצח חזרה לטבלה</button>
+<h2>השחקנים <small>· "להסתיר" מוריד שם לא יפה מהמסך</small></h2>
+<div id="list"></div>
+<div id="net"></div>
+<script>
+/* בני ובומבה's remote for the מפקד contest. The board's control QR carries the contest id and a secret key
+   (#c=..&k=.., never sent to a server). Commands are signed with the key, so only this phone can run the board. */
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const SRC = ['https://unpkg.com/mqtt@5.3.5/dist/mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@5.3.5/dist/mqtt.min.js'];
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H = new URLSearchParams(location.hash.slice(1));
+let CID = (H.get('c') || '').replace(/[^a-z0-9]/gi, ''), KEY = (H.get('k') || '').replace(/[^a-f0-9]/g, '');
+if (CID && KEY) localStorage.setItem('bnibomba.remote', JSON.stringify({ CID, KEY })); else { try { ({ CID, KEY } = JSON.parse(localStorage.getItem('bnibomba.remote'))) } catch (e) { } }
+if (!CID || !KEY) document.body.innerHTML = '<div id="bad">צריך לסרוק את קוד השליטה<br>מהמחשב של המקרן</div>';
+const NS = 'bnibomba/mifkad/v1/' + CID + '/';
+let ctl = null, cs = []; const S = new Map();
+async function hmac(k, txt) { const ck = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', ck, new TextEncoder().encode(txt))), b => b.toString(16).padStart(2, '0')).join('') }
+async function cmd(c, d) { const t = Date.now(), id = Math.random().toString(36).slice(2) + t.toString(36); const h = await hmac(KEY, [c, d || '', t, id].join('|'));
+  const txt = JSON.stringify({ c, d: d || '', t, id, h }); let n = 0; cs.forEach(x => { try { if (x.connected) { x.publish(NS + 'cmd', txt, { qos: 1 }); n++ } } catch (e) { } }); if (!n) $('net').textContent = 'אין חיבור, לא נשלח. בדקו אינטרנט'; if (navigator.vibrate) navigator.vibrate(30) }
+const armed = {}; function twice(b, msg) { if (armed[b.id] && Date.now() - armed[b.id] < 4000) { armed[b.id] = 0; b.textContent = b.dataset.t; return true } armed[b.id] = Date.now(); b.dataset.t = b.dataset.t || b.textContent; b.textContent = msg; setTimeout(() => { if (armed[b.id]) { armed[b.id] = 0; b.textContent = b.dataset.t } }, 4000); return false }
+$('bOpen').onclick = e => { if (twice(e.currentTarget, 'בטוח? ללחוץ שוב')) cmd('open') };
+$('bClose').onclick = e => { if (twice(e.currentTarget, 'לסיים? ללחוץ שוב')) cmd('close') };
+$('bTable').onclick = () => cmd('table');
+$('list').onclick = e => { const b = e.target.closest('button'); if (b) cmd('hide', b.dataset.d) };
+function render() {
+  const n = [...S].filter(([, v]) => v.n).length, left = ctl && ctl.open && ctl.startAt ? Math.ceil((ctl.startAt - Date.now()) / 1000) : 0;
+  $('st').innerHTML = !ctl ? 'מחכים למסך של המקרן…' : ctl.closed ? 'התחרות נגמרה · שיחקו <b>' + n + '</b>' : ctl.open ? (left > 0 ? 'מצטרפים · עוד <b>' + left + '</b> שניות · בפנים <b>' + n + '</b>' : 'משחקים! · <b>' + n + '</b> שחקנים') : 'עוד לא פתוח · מחכים בטלפונים <b>' + n + '</b>';
+  $('bOpen').disabled = !!(ctl && ctl.open); $('bClose').disabled = !(ctl && ctl.open);
+  const hide = (ctl && ctl.hide) || [];
+  $('list').innerHTML = [...S].filter(([, v]) => v.n).sort((a, b) => b[1].p - a[1].p).map(([d, v], i) => `<div class="r${hide.includes(d) ? ' h' : ''}"><span>${i + 1}</span><span class="n">${esc(v.n)}</span><span>${v.p}</span><button type="button" data-d="${d}">${hide.includes(d) ? 'להחזיר' : 'להסתיר'}</button></div>`).join('') || '<div style="font-size:24px;color:#bdb6ae">עוד אין שחקנים</div>';
+}
+function load() { if (window.mqtt) return Promise.resolve(); return SRC.reduce((p, src) => p.catch(() => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => window.mqtt ? res() : rej(); sc.onerror = rej; document.head.appendChild(sc) })), Promise.reject()) }
+function net() { const k = cs.filter(c => c.connected).length; $('net').textContent = k ? 'מחובר (' + k + '/3)' : 'אין חיבור לאינטרנט' }
+if (CID && KEY) load().then(() => BROKERS.forEach(u => { let c; try { c = mqtt.connect(u, { clean: true, connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 30 }) } catch (e) { return } cs.push(c);
+  c.on('connect', () => { c.subscribe(NS + 'ctl', { qos: 1 }); c.subscribe(NS + 's/+', { qos: 1 }); net() }); c.on('close', net); c.on('error', () => { });
+  c.on('message', (t, b) => { let v; try { v = JSON.parse(String(b)) } catch (e) { return } if (!v) return;
+    if (t === NS + 'ctl') { ctl = v; render(); return }
+    const d = t.slice((NS + 's/').length); if (!/^[0-9a-f]{16}$/.test(d) || typeof v.p !== 'number') return; const o = S.get(d); if (!o || v.p >= o.p) { S.set(d, { n: String(v.n || '').slice(0, 14), p: Math.round(v.p) }); render() } }) }))
+  .catch(() => { $('net').textContent = 'לא נטען רכיב החיבור. בדקו אינטרנט ורעננו' });
+setInterval(render, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>תחרות המפקד · בני ובומבה חוטפים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0b0708;--red:#d9181c;--yel:#F3E03B;--cream:#fff4dc}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--ink);color:var(--cream);font-family:Karantina,"Arial Narrow",sans-serif;font-weight:700;overflow:hidden}
+  body{display:grid;grid-template-rows:auto 1fr auto;background:
+    repeating-linear-gradient(0deg,transparent 0 46px,rgba(0,0,0,.35) 46px 50px),
+    repeating-linear-gradient(90deg,transparent 0 96px,rgba(0,0,0,.25) 96px 100px),#2a1f21}
+  header{display:flex;align-items:center;gap:2vw;padding:1.4vh 3vw;background:var(--ink);border-bottom:.8vh solid var(--red)}
+  header img{height:9vh}
+  header h1{margin:0;font-size:8.5vh;line-height:.9;color:var(--cream)}
+  header .tg{margin-inline-start:auto;background:var(--red);color:#fff;font-size:4.4vh;padding:.2vh 1.6vw .8vh}
+  header .tg.off{background:#4a4244}
+  main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:3vw;padding:3vh 3vw;min-height:0}
+  #list{display:flex;flex-direction:column;gap:1.1vh;min-height:0}
+  .row{display:grid;grid-template-columns:8vh 1fr auto;align-items:center;gap:1.4vw;background:var(--cream);color:var(--ink);border:.6vh solid var(--ink);box-shadow:.9vh .9vh 0 var(--red);height:6.6vh;padding:0 1.4vw;font-size:5.4vh;line-height:1;transition:transform .35s}
+  .row .r{background:var(--ink);color:var(--yel);height:100%;display:grid;place-items:center;margin-inline-start:-1.4vw;font-size:5vh}
+  .row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:.6vh}
+  .row .pt{font-size:6vh;padding-bottom:.6vh}
+  .row.first{background:var(--yel);height:9vh;font-size:7.4vh}.row.first .pt{font-size:8vh}
+  .row.new{animation:pop .7s ease-out}
+  @keyframes pop{0%{transform:scale(1.12) rotate(-1.5deg);background:#fff}100%{transform:none}}
+  .row.hid{opacity:.35;text-decoration:line-through}
+  .row .x{display:none;font:inherit;font-size:3vh;background:var(--red);color:#fff;border:0;padding:0 1vw .5vh;margin-inline-start:1vw;cursor:pointer}
+  body.admin .row{cursor:pointer}body.admin .row.ask .x{display:inline-block}
+  .empty{font-size:6vh;color:var(--yel);text-align:center;margin-top:12vh;line-height:1.1}
+  aside{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
+  #qr{background:#fff;padding:2.2vh;border:.8vh solid var(--ink);box-shadow:1.4vh 1.4vh 0 var(--red);width:min(46vh,30vw);aspect-ratio:1}
+  #qr svg{width:100%;height:100%;display:block}
+  aside .big{font-size:7.2vh;line-height:.9;color:var(--yel)}
+  aside .url{font-size:3.4vh;color:var(--cream);direction:ltr}
+  aside .cnt{font-size:4.6vh}aside .cnt b{color:var(--yel);font-size:6vh}
+  footer{display:flex;gap:1vw;justify-content:center;padding:1vh;background:var(--ink);opacity:.15;transition:opacity .3s}
+  footer:hover,footer:focus-within,body.admin footer{opacity:1}
+  footer #bSet{font-size:2.2vh}
+  footer button{font:inherit;font-size:3vh;background:var(--cream);color:var(--ink);border:.4vh solid var(--ink);box-shadow:.5vh .5vh 0 var(--red);padding:.1vh 1.4vw .6vh;cursor:pointer}
+  footer button.go{background:var(--yel)}footer .st{align-self:center;font-size:2.6vh;color:#bdb6ae}
+  #win{position:fixed;inset:0;z-index:5;background:rgba(11,7,8,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh}
+  #win[hidden]{display:none}
+  #win .k{font-size:7vh;color:var(--cream)}#win .n{font-size:22vh;line-height:.85;color:var(--yel);-webkit-text-stroke:.03em var(--ink);paint-order:stroke;text-shadow:1.5vh 1.5vh 0 var(--red);animation:pop 1s ease-out}
+  #win .p{font-size:9vh;color:var(--cream)}#win .s{font-size:4vh;color:#bdb6ae}
+  #win button{font:inherit;font-size:3vh;margin-top:2vh;background:none;color:var(--cream);border:.4vh solid var(--cream);padding:0 1.4vw .5vh;cursor:pointer}
+  #fx{position:fixed;inset:0;z-index:6;pointer-events:none}
+  #setup{position:fixed;inset:0;z-index:8;background:var(--ink);display:grid;place-items:center}#setup[hidden]{display:none}
+  #setup .box{width:min(92vw,1200px)}#setup h2{margin:0 0 3vh;font-size:7vh;color:var(--yel);line-height:1}
+  #setup .cols{display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:center}
+  #cqr{background:#fff;padding:2vh;width:42vh;aspect-ratio:1;border:.6vh solid var(--red)}#cqr svg{width:100%;height:100%;display:block}
+  #setup p{margin:0 0 2vh;font-size:3.6vh;line-height:1.1}#setup p.sm{font-size:2.6vh;color:#bdb6ae}
+  #setup .btns{display:flex;flex-wrap:wrap;gap:1vw;margin:1vh 0 3vh}
+  #setup button{font:inherit;font-size:3vh;background:var(--cream);color:var(--ink);border:.4vh solid var(--ink);box-shadow:.5vh .5vh 0 var(--red);padding:.2vh 1.4vw .6vh;cursor:pointer}#setup button.go{background:var(--yel);font-size:4vh}
+  #jn{position:fixed;left:3vw;bottom:9vh;z-index:3;background:var(--red);color:#fff;border:.6vh solid var(--ink);box-shadow:1vh 1vh 0 var(--ink);padding:1vh 2vw 1.6vh;text-align:center;min-width:28vw}
+  #jn[hidden]{display:none}#jn .jk{font-size:6vh;line-height:1}#jn .jc{font-size:16vh;line-height:.85;color:var(--yel)}#jn .jt{font-size:3vh}
+  .row .pt small{font-size:3.4vh;color:#6b6264}
+</style>
+</head>
+<body>
+<header><img src="logo.webp" alt="B&B"><h1>בני ובומבה חוטפים · תחרות המפקד</h1><span class="tg off" id="st">סגור</span></header>
+<main>
+  <section id="list"></section>
+  <div id="jn" hidden><div class="jk">מצטרפים!</div><div class="jc" id="jnS">30</div><div class="jt">כבר בפנים: <b id="jnN">0</b> · כולם מתחילים יחד כשהספירה נגמרת</div></div>
+  <aside>
+    <div id="qr"></div>
+    <div class="big">סורקים, כותבים שם<br>ומרביצים!</div>
+    <div class="url" id="url"></div>
+    <div class="cnt">שיחקו: <b id="cnt">0</b></div>
+  </aside>
+</main>
+<footer><button id="bSet" type="button">שליטה</button><span class="st" id="net">מתחבר…</span></footer>
+<div id="setup"><div class="box"><h2>מרכז השליטה · רק לבני ובומבה</h2><div class="cols"><div id="cqr"></div><div class="tx">
+  <p><b>1.</b> בני או בומבה סורקים את הקוד הזה בטלפון שלהם. משם פותחים את התחרות, מסיימים ומסתירים שמות.</p>
+  <p><b>2.</b> לא להראות את המסך הזה לחניכים! מי שיש לו את הקוד שולט בתחרות.</p>
+  <p><b>3.</b> לוחצים "להציג למסך" ומעבירים את התמונה למקרן.</p>
+  <div class="btns"><button id="bShow" class="go" type="button">להציג למסך</button><button id="bOpen" type="button">פתיחה מכאן</button><button id="bClose" type="button">סיום מכאן</button><button id="bNew" type="button">תחרות חדשה</button></div>
+  <p class="sm"><a id="cLink" target="_blank" style="color:#F3E03B">או: לפתוח את השלט בחלון במחשב הזה</a></p>
+  <p class="sm">לחזור לכאן: מקש S, או הכפתור "שליטה" בפינה למטה</p></div></div></div></div>
+<div id="win" hidden><div class="k">המנצח של תחרות המפקד</div><div class="n" id="wN"></div><div class="p" id="wP"></div><div class="s" id="w2"></div><button id="wBack" type="button">חזרה לטבלה</button></div>
+<canvas id="fx"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+/* Projector board for the מפקד contest: shows a QR to the game in contest mode, the live top 10, and lets
+   בני ובומבה open the contest, close it with a winner screen, or hide a bad name. Scores arrive over public
+   MQTT brokers (one retained message per phone), so nothing is installed and no server is needed. */
+const GAME = 'https://asseoy.github.io/bni-bomba/';
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const SRC = ['https://unpkg.com/mqtt@5.3.5/dist/mqtt.min.js','https://cdn.jsdelivr.net/npm/mqtt@5.3.5/dist/mqtt.min.js'];
+const JOIN = 30;
+const $ = id => document.getElementById(id), esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2,'0')).join('');
+let CID = (new URLSearchParams(location.search).get('cid') || '').replace(/[^a-z0-9]/gi, '').slice(0, 16) || localStorage.getItem('bnibomba.board.cid'); if (!CID) CID = newId(); localStorage.setItem('bnibomba.board.cid', CID);   // ?cid= picks a contest (used for the demo)
+let NS = 'bnibomba/mifkad/v1/' + CID + '/';
+// the control key: only the phone that scanned the control QR has it; commands it sends are signed with it (HMAC)
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+let KEY = localStorage.getItem('bnibomba.board.key.' + CID); if (!KEY) { KEY = newKey(); localStorage.setItem('bnibomba.board.key.' + CID, KEY) }
+const used = new Set(JSON.parse(localStorage.getItem('bnibomba.board.used.' + CID) || '[]'));
+async function hmac(k, txt) { const ck = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC', ck, new TextEncoder().encode(txt))), b => b.toString(16).padStart(2, '0')).join('') }
+function ctlLink() { return new URL('control.html', location.href).href.split('?')[0] + '#c=' + CID + '&k=' + KEY }
+function drawCtlQR() { $('cLink').href = ctlLink(); const q = qrcode(0, 'M'); q.addData(ctlLink()); q.make(); $('cqr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }) }
+async function onCmd(v) {
+  if (!v || !v.id || used.has(v.id) || typeof v.c !== 'string') return;
+  if (v.h !== await hmac(KEY, [v.c, v.d || '', v.t, v.id].join('|'))) return;            // not from בני ובומבה's phone
+  used.add(v.id); localStorage.setItem('bnibomba.board.used.' + CID, JSON.stringify([...used].slice(-300)));
+  if (v.c === 'open') doOpen(); else if (v.c === 'close') doClose(); else if (v.c === 'table') $('win').hidden = true;
+  else if (v.c === 'hide' && /^[0-9a-f]{16}$/.test(v.d || '')) { ctl.hide = ctl.hide.includes(v.d) ? ctl.hide.filter(q => q !== v.d) : [...ctl.hide, v.d]; publishCtl() }
+}
+let ctl = JSON.parse(localStorage.getItem('bnibomba.board.ctl.' + CID) || 'null') || { open: false, closed: false, hide: [], t: 0 };
+const S = new Map(JSON.parse(localStorage.getItem('bnibomba.board.s.' + CID) || '[]'));   // dev -> {n,p,t}; kept locally too, in case a broker drops messages
+let cs = [], topDev = null, asking = null;
+
+function save() { localStorage.setItem('bnibomba.board.s.' + CID, JSON.stringify([...S])); localStorage.setItem('bnibomba.board.ctl.' + CID, JSON.stringify(ctl)) }
+function link() { return GAME + '?m=' + CID }
+function drawQR() {
+  const q = qrcode(0, 'M'); q.addData(link()); q.make();
+  $('qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  $('url').textContent = link().replace('https://', '');
+}
+function ranked() {
+  return [...S].filter(([d, v]) => !ctl.hide.includes(d) && v.n && (!ctl.closedAt || v.t <= ctl.closedAt + 3000))
+    .sort((a, b) => b[1].p - a[1].p || (b[1].p ? a[1].t - b[1].t : key(a[0]) - key(b[0])));
+}
+// while people join, the table shows 10 of them at random and reshuffles every few seconds
+const keyS = {}; const key = d => keyS[d] ?? (keyS[d] = Math.random());
+let shufT = 0, shufO = []; function shuffled(R) { if (Date.now() - shufT > 2500 || shufO.length !== R.length) { shufT = Date.now(); shufO = R.slice().sort(() => Math.random() - .5) } return shufO }
+setInterval(() => { if (ctl.open) render() }, 500);
+let lastRows = new Map();
+function render() {
+  $('st').textContent = ctl.closed ? 'התחרות נגמרה' : ctl.open ? 'התחרות פתוחה!' : 'עוד לא התחלנו';
+  $('st').classList.toggle('off', !ctl.open);
+  const joining = ctl.open && ctl.startAt && Date.now() < ctl.startAt, left = joining ? Math.ceil((ctl.startAt - Date.now()) / 1000) : 0;
+  if (joining) { $('st').textContent = 'מצטרפים · ' + left; $('st').classList.remove('off') } else if (ctl.open) $('st').textContent = 'משחקים!';
+  $('jn').hidden = !joining; if (joining) { $('jnS').textContent = left; $('jnN').textContent = [...S].filter(([, v]) => v.n).length }
+  const R = ranked(), admin = document.body.classList.contains('admin');
+  const L = admin ? [...S].filter(([, v]) => v.n).sort((a, b) => b[1].p - a[1].p).slice(0, 14) : joining ? shuffled(R).slice(0, 10) : R.slice(0, 10);
+  $('cnt').textContent = [...S].filter(([, v]) => v.n).length;
+  if (!L.length) { $('list').innerHTML = `<div class="empty">${ctl.open ? 'מחכים לניקוד הראשון…' : 'עוד מעט בני ובומבה פותחים את התחרות'}</div>`; return }
+  $('list').innerHTML = L.map(([d, v], i) => { const hid = ctl.hide.includes(d), prev = lastRows.get(d), isNew = !admin && !joining && prev !== i;   // pop only when someone moves to a new place
+    return `<div class="row${i === 0 && !admin ? ' first' : ''}${isNew ? ' new' : ''}${hid ? ' hid' : ''}${asking === d ? ' ask' : ''}" data-d="${d}"><span class="r">${i + 1}</span><span class="nm">${esc(v.n)}<button class="x" type="button">${hid ? 'להחזיר' : 'להסתיר'}</button></span><span class="pt">${v.p || (joining ? '' : '<small>משחק…</small>')}</span></div>` }).join('');
+  lastRows = new Map(L.map(([d], i) => [d, i]));
+  const top = R[0] && R[0][0]; if (top && top !== topDev && topDev !== null && ctl.open) { cheer(); } topDev = top || topDev;
+}
+function publishCtl() { ctl.t = Date.now(); save(); const txt = JSON.stringify(ctl); cs.forEach(c => { try { if (c.connected) c.publish(NS + 'ctl', txt, { qos: 1, retain: true }) } catch (e) { } }); render() }
+
+// network
+function load() { if (window.mqtt) return Promise.resolve(); return SRC.reduce((p, src) => p.catch(() => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = () => window.mqtt ? res() : rej(); sc.onerror = rej; document.head.appendChild(sc) })), Promise.reject()) }
+function connect() {
+  cs.forEach(c => { try { c.end(true) } catch (e) { } }); cs = [];
+  BROKERS.forEach(u => { let c; try { c = mqtt.connect(u, { clean: true, connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 30 }) } catch (e) { return } cs.push(c);
+    c.on('connect', () => { c.subscribe(NS + 's/+', { qos: 1 }); c.subscribe(NS + 'ctl', { qos: 1 }); c.subscribe(NS + 'cmd', { qos: 1 }); if (!ctl.t) { ctl.t = Date.now(); save() } c.publish(NS + 'ctl', JSON.stringify(ctl), { qos: 1, retain: true }); /* phones and the remote learn the state from here */ net() });
+    c.on('close', net);
+    c.on('message', (t, b) => { let v; try { v = JSON.parse(String(b)) } catch (e) { return } if (!v) return;
+      if (t === NS + 'cmd') { onCmd(v); return }
+      if (t === NS + 'ctl') { if (v.t !== ctl.t) setTimeout(() => c.connected && c.publish(NS + 'ctl', JSON.stringify(ctl), { qos: 1, retain: true }), 300); return }   // only this screen decides; anything else is overwritten
+      const d = t.slice((NS + 's/').length); if (!/^[0-9a-f]{16}$/.test(d) || typeof v.p !== 'number' || v.p < 0 || v.p > 20000) return;
+      const n = String(v.n || '').replace(/\s+/g, ' ').trim().slice(0, 14); const old = S.get(d);
+      if (!old || v.p >= old.p || (v.t || 0) > (old.t || 0)) { S.set(d, { n, p: Math.round(v.p), t: v.t || Date.now() }); save(); render() } });
+    c.on('error', () => { }) });
+}
+function net() { const n = cs.filter(c => c.connected).length; $('net').textContent = n ? 'מחובר (' + n + '/3)' : 'אין חיבור לאינטרנט'; $('net').style.color = n ? '#7bd88f' : '#ff6b6b' }
+
+// buttons
+function doOpen() { ctl.open = true; ctl.closed = false; ctl.closedAt = 0; ctl.startAt = Date.now() + JOIN * 1000; $('win').hidden = true; publishCtl() }   // 30 s for everyone to join, then all phones start together
+function doClose() { ctl.open = false; ctl.closed = true; ctl.closedAt = Date.now(); publishCtl(); showWin() }
+$('bOpen').onclick = () => { if (confirmTwice('bOpen', 'ללחוץ שוב לפתיחה')) doOpen() };
+$('bClose').onclick = () => { if (confirmTwice('bClose', 'ללחוץ שוב לסיום')) doClose() };
+$('bNew').onclick = () => { if (!confirmTwice('bNew', 'ללחוץ שוב: טבלה ריקה וקודים חדשים')) return; CID = newId(); localStorage.setItem('bnibomba.board.cid', CID); NS = 'bnibomba/mifkad/v1/' + CID + '/'; KEY = newKey(); localStorage.setItem('bnibomba.board.key.' + CID, KEY); used.clear(); S.clear(); ctl = { open: false, closed: false, hide: [], t: 0 }; topDev = null; save(); drawQR(); drawCtlQR(); $('win').hidden = true; connect(); render() };
+$('bShow').onclick = () => { $('setup').hidden = true; document.documentElement.requestFullscreen?.().catch(() => { }) };
+$('bSet').onclick = () => { $('setup').hidden = false };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 's' || e.key === 'S' || e.key === 'ד') $('setup').hidden = !$('setup').hidden });
+const armed = {}; function confirmTwice(id, msg) { if (armed[id] && Date.now() - armed[id] < 4000) { armed[id] = 0; $(id).textContent = $(id).dataset.t; return true } armed[id] = Date.now(); $(id).dataset.t = $(id).dataset.t || $(id).textContent; $(id).textContent = msg; setTimeout(() => { if (armed[id]) { armed[id] = 0; $(id).textContent = $(id).dataset.t } }, 4000); return false }
+$('wBack').onclick = () => { $('win').hidden = true };
+
+// winner screen + confetti
+function showWin() { const R = ranked(); if (!R.length) return; $('wN').textContent = R[0][1].n; $('wP').textContent = R[0][1].p + ' נקודות';
+  $('w2').textContent = R.slice(1, 3).map((r, i) => (i + 2) + '. ' + r[1].n + ' · ' + r[1].p).join('   ·   '); $('win').hidden = false; confetti(260) }
+const fx = $('fx'), g = fx.getContext('2d'); let bits = [];
+function cheer() { confetti(70) }
+function confetti(n) { fx.width = innerWidth; fx.height = innerHeight; for (let i = 0; i < n; i++) bits.push({ x: Math.random() * fx.width, y: -20 - Math.random() * fx.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: Math.random() * 6, c: ['#F3E03B', '#d9181c', '#fff4dc'][i % 3], s: 8 + Math.random() * 10 }); if (bits.length === n) requestAnimationFrame(fall) }
+function fall() { g.clearRect(0, 0, fx.width, fx.height); bits = bits.filter(b => b.y < fx.height + 30); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.r += .08; g.save(); g.translate(b.x, b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); g.restore() } if (bits.length) requestAnimationFrame(fall) }
+
+drawQR(); drawCtlQR(); render(); load().then(connect).catch(() => { $('net').textContent = 'לא נטען רכיב החיבור. בדקו אינטרנט ורעננו' });
+if (ctl.closed) showWin();
+</script>
+</body>
+</html>
