@@ -582,7 +582,7 @@ const VOX2DATA={"a": [{"t": "שוב אתם?!", "d": 0.84, "u": "data:audio/mpeg;
     const left = (state.startAt || 0) - Date.now();                          // step 2: wait for everyone, then all start together
     if (left > 0) {
       const sec = Math.ceil(left / 1000);
-      ov.dataset.v = 'wait'; ov.innerHTML = `<span class="tg">תחרות המפקד</span><h2>${sec <= 3 ? sec : 'נרשמת, ' + esc(m.name) + '!'}</h2><p>${sec <= 3 ? 'מתכוננים…' : 'כולם מתחילים יחד בעוד <b style="color:#F3E03B">' + sec + '</b> שניות'}</p><p class="sm">תחזיקו את הטלפון ביד, זה מתחיל לבד</p>`;
+      ov.dataset.v = 'wait'; ov.innerHTML = `<span class="tg">תחרות המפקד</span><h2>${sec <= 3 && !state.wait ? sec : 'נרשמת, ' + esc(m.name) + '!'}</h2><p>${state.wait ? 'מחכים שבני ובומבה יגידו <b style="color:#F3E03B">התחלה!</b> כולם מתחילים יחד' : sec <= 3 ? 'מתכוננים…' : 'כולם מתחילים יחד בעוד <b style="color:#F3E03B">' + sec + '</b> שניות'}</p><p class="sm">תחזיקו את הטלפון ביד, זה מתחיל לבד</p>`;
       clearTimeout(waitT); waitT = setTimeout(render, 250); return;
     }
     m.started = true; m.at = Date.now(); ls.set(m); pub(m); ov.hidden = true; ov.dataset.v = ''; contest = true; tag.hidden = false; startPlay();   // step 3: go

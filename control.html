@@ -14,7 +14,7 @@
   h1{margin:0;font-size:40px;line-height:.9;color:var(--yel)}h1 small{display:block;font-size:22px;color:#bdb6ae}
   #st{margin:14px 0;background:#2a1f21;border:4px solid var(--cream);padding:6px 12px 10px;font-size:34px;line-height:1}#st b{color:var(--yel)}
   .bt{display:block;width:100%;font:inherit;font-size:40px;line-height:1;margin:0 0 12px;padding:10px 0 16px;border:5px solid var(--ink);outline:3px solid var(--cream);box-shadow:6px 6px 0 var(--red);touch-action:manipulation;cursor:pointer}
-  #bOpen{background:var(--yel);color:var(--ink)}#bClose{background:var(--red);color:#fff}#bTable{background:var(--cream);color:var(--ink);font-size:28px}
+  #bOpen{background:var(--cream);color:var(--ink)}#bStart{background:var(--yel);color:var(--ink)}#bClose{background:var(--red);color:#fff}#bTable{background:var(--cream);color:var(--ink);font-size:28px}
   .bt:disabled{opacity:.35}
   h2{font-size:28px;margin:22px 0 6px;color:var(--yel)}h2 small{color:#bdb6ae;font-size:20px}
   .r{display:grid;grid-template-columns:36px 1fr auto auto;gap:8px;align-items:center;background:var(--cream);color:var(--ink);font-size:26px;padding:2px 8px 6px;margin-bottom:6px}
@@ -27,7 +27,8 @@
 <body>
 <h1>שלט התחרות<small>רק לבני ובומבה · לא להעביר לאף אחד</small></h1>
 <div id="st">מתחבר…</div>
-<button class="bt" id="bOpen" type="button">פתיחת התחרות</button>
+<button class="bt" id="bOpen" type="button">פתיחת הרשמה (סורקים ומחכים)</button>
+<button class="bt" id="bStart" type="button">התחלה! כולם משחקים</button>
 <button class="bt" id="bClose" type="button">סיום והכרזה על המנצח</button>
 <button class="bt" id="bTable" type="button">מהמנצח חזרה לטבלה</button>
 <h2>השחקנים <small>· "להסתיר" מוריד שם לא יפה מהמסך</small></h2>
@@ -52,11 +53,12 @@ const armed = {}; function twice(b, msg) { if (armed[b.id] && Date.now() - armed
 $('bOpen').onclick = e => { if (twice(e.currentTarget, 'בטוח? ללחוץ שוב')) cmd('open') };
 $('bClose').onclick = e => { if (twice(e.currentTarget, 'לסיים? ללחוץ שוב')) cmd('close') };
 $('bTable').onclick = () => cmd('table');
+$('bStart').onclick = () => cmd('start');
 $('list').onclick = e => { const b = e.target.closest('button'); if (b) cmd('hide', b.dataset.d) };
 function render() {
   const n = [...S].filter(([, v]) => v.n).length, left = ctl && ctl.open && ctl.startAt ? Math.ceil((ctl.startAt - Date.now()) / 1000) : 0;
-  $('st').innerHTML = !ctl ? 'מחכים למסך של המקרן…' : ctl.closed ? 'התחרות נגמרה · שיחקו <b>' + n + '</b>' : ctl.open ? (left > 0 ? 'מצטרפים · עוד <b>' + left + '</b> שניות · בפנים <b>' + n + '</b>' : 'משחקים! · <b>' + n + '</b> שחקנים') : 'עוד לא פתוח · מחכים בטלפונים <b>' + n + '</b>';
-  $('bOpen').disabled = !!(ctl && ctl.open); $('bClose').disabled = !(ctl && ctl.open);
+  $('st').innerHTML = !ctl ? 'מחכים למסך של המקרן…' : ctl.closed ? 'התחרות נגמרה · שיחקו <b>' + n + '</b>' : ctl.open && ctl.wait ? 'נרשמים · בפנים <b>' + n + '</b> · לוחצים התחלה כשמוכנים' : ctl.open ? (left > 0 ? 'מצטרפים · עוד <b>' + left + '</b> שניות · בפנים <b>' + n + '</b>' : 'משחקים! · <b>' + n + '</b> שחקנים') : 'עוד לא פתוח · מחכים בטלפונים <b>' + n + '</b>';
+  $('bOpen').disabled = !!(ctl && ctl.open); $('bClose').disabled = !(ctl && ctl.open); $('bStart').disabled = !(ctl && ctl.open && ctl.wait);
   const hide = (ctl && ctl.hide) || [];
   $('list').innerHTML = [...S].filter(([, v]) => v.n).sort((a, b) => b[1].p - a[1].p).map(([d, v], i) => `<div class="r${hide.includes(d) ? ' h' : ''}"><span>${i + 1}</span><span class="n">${esc(v.n)}</span><span>${v.p}</span><button type="button" data-d="${d}">${hide.includes(d) ? 'להחזיר' : 'להסתיר'}</button></div>`).join('') || '<div style="font-size:24px;color:#bdb6ae">עוד אין שחקנים</div>';
 }
